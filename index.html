@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nocturne Media — Elite Short Form Content</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --black: #080808;
+  --white: #f5f0e8;
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --dim: #111;
+  --muted: #2a2a2a;
+  --text-dim: #666;
+  --green: #4caf78;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--black);
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CURSOR */
+.cursor { position:fixed;width:12px;height:12px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference; }
+.cursor-ring { position:fixed;width:40px;height:40px;border:1px solid rgba(201,168,76,0.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left .12s ease,top .12s ease,width .3s,height .3s; }
+
+/* NOISE */
+body::before { content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:1000;opacity:0.5; }
+
+/* NAV */
+nav { position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:28px 60px;background:linear-gradient(to bottom,rgba(8,8,8,0.95),transparent);backdrop-filter:blur(4px); }
+.logo { font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:4px;color:var(--white);text-decoration:none; }
+.logo span { color:var(--gold); }
+.nav-links { display:flex;gap:32px;align-items:center; }
+.nav-link { font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);text-decoration:none;transition:color .2s; }
+.nav-link:hover { color:var(--white); }
+.nav-cta { border:1px solid var(--gold);color:var(--gold);padding:10px 28px;font-size:12px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;font-weight:500;transition:all .3s; }
+.nav-cta:hover { background:var(--gold);color:var(--black); }
+
+/* HERO */
+.hero { min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 60px;position:relative;overflow:hidden; }
+.hero-bg { position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 70% 50%,rgba(201,168,76,0.08) 0%,transparent 70%); }
+.hero-line { position:absolute;right:35%;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,var(--gold),transparent);opacity:0.3; }
+.hero-eyebrow { font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:32px;opacity:0;animation:fadeUp .8s .2s forwards;display:flex;align-items:center;gap:16px; }
+.hero-eyebrow::before { content:'';display:block;width:40px;height:1px;background:var(--gold); }
+.hero-title { font-family:'Bebas Neue',sans-serif;font-size:clamp(72px,10vw,140px);line-height:.92;letter-spacing:2px;margin-bottom:40px;opacity:0;animation:fadeUp .8s .4s forwards; }
+.hero-title em { font-family:'DM Serif Display',serif;font-style:italic;color:var(--gold);font-size:.75em; }
+.hero-sub { max-width:460px;font-size:17px;line-height:1.7;color:#aaa;margin-bottom:56px;opacity:0;animation:fadeUp .8s .6s forwards; }
+.hero-actions { display:flex;gap:20px;align-items:center;opacity:0;animation:fadeUp .8s .8s forwards; }
+.btn-primary { background:var(--gold);color:var(--black);padding:18px 44px;font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:500;border:none;cursor:none;text-decoration:none;transition:all .3s;display:inline-block; }
+.btn-primary:hover { background:var(--gold-light);transform:translateY(-2px); }
+.btn-ghost { color:var(--white);font-size:13px;letter-spacing:1px;text-decoration:none;display:flex;align-items:center;gap:10px;transition:gap .3s; }
+.btn-ghost:hover { gap:18px; }
+.btn-ghost::after { content:'→';color:var(--gold); }
+.hero-stats { position:absolute;right:60px;bottom:80px;display:flex;flex-direction:column;gap:32px;opacity:0;animation:fadeUp .8s 1s forwards; }
+.stat-item { text-align:right; }
+.stat-num { font-family:'Bebas Neue',sans-serif;font-size:48px;color:var(--gold);line-height:1; }
+.stat-label { font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim); }
+
+/* MARQUEE */
+.marquee-wrap { border-top:1px solid var(--muted);border-bottom:1px solid var(--muted);padding:20px 0;overflow:hidden;background:var(--dim); }
+.marquee-track { display:flex;gap:80px;animation:marquee 20s linear infinite;width:max-content; }
+.marquee-item { font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;color:var(--text-dim);white-space:nowrap;display:flex;align-items:center;gap:20px; }
+.marquee-item span { color:var(--gold);font-size:14px; }
+
+/* SECTIONS */
+section { padding:120px 60px; }
+.section-label { font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:20px;display:flex;align-items:center;gap:16px; }
+.section-label::before { content:'';width:40px;height:1px;background:var(--gold);display:block; }
+.section-title { font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,6vw,80px);line-height:1;letter-spacing:2px;margin-bottom:16px; }
+.section-title em { font-family:'DM Serif Display',serif;font-style:italic;color:var(--gold);font-size:.85em; }
+
+/* WHAT YOU GET */
+.what-grid { display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:80px; }
+.what-card { background:var(--dim);padding:52px;position:relative;overflow:hidden;transition:background .3s; }
+.what-card:hover { background:#222; }
+.what-card::before { content:'';position:absolute;top:0;left:0;width:3px;height:0;background:var(--gold);transition:height .4s ease; }
+.what-card:hover::before { height:100%; }
+.what-num { font-family:'Bebas Neue',sans-serif;font-size:72px;color:rgba(201,168,76,.08);line-height:1;position:absolute;top:20px;right:30px; }
+.what-icon { font-size:28px;margin-bottom:20px; }
+.what-title { font-family:'DM Serif Display',serif;font-size:26px;margin-bottom:14px;font-style:italic; }
+.what-desc { font-size:15px;color:#888;line-height:1.7; }
+
+/* CASE STUDIES */
+.cases { background:var(--dim); }
+.cases-header { display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:80px; }
+.case-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:2px; }
+.case-card { background:var(--black);padding:48px 40px;border-bottom:3px solid transparent;transition:border-color .3s; }
+.case-card:hover { border-color:var(--gold); }
+.case-platform { display:inline-block;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);border:1px solid rgba(201,168,76,.3);padding:5px 14px;margin-bottom:32px; }
+.case-client { font-size:13px;color:var(--text-dim);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px; }
+.case-title { font-family:'DM Serif Display',serif;font-size:28px;font-style:italic;margin-bottom:32px;line-height:1.2; }
+.case-result { display:flex;gap:32px;padding-top:32px;border-top:1px solid var(--muted); }
+.result-num { font-family:'Bebas Neue',sans-serif;font-size:38px;color:var(--gold);line-height:1; }
+.result-label { font-size:11px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;margin-top:4px; }
+
+/* PROCESS */
+.process-list { margin-top:80px;display:flex;flex-direction:column;gap:2px; }
+.process-item { display:grid;grid-template-columns:80px 1fr auto;align-items:center;gap:48px;padding:40px 48px;background:var(--dim);transition:background .3s,padding-left .3s;cursor:none; }
+.process-item:hover { background:#1e1e1e;padding-left:64px; }
+.process-step { font-family:'Bebas Neue',sans-serif;font-size:52px;color:rgba(201,168,76,.2);line-height:1; }
+.process-name { font-family:'DM Serif Display',serif;font-size:24px;font-style:italic;margin-bottom:8px; }
+.process-desc { font-size:14px;color:#777;line-height:1.6; }
+.process-days { font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold);letter-spacing:2px;white-space:nowrap; }
+
+/* ========================
+   PRICING
+======================== */
+.pricing { background:var(--dim); }
+.pricing-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:80px; }
+
+.price-card { background:var(--black);padding:52px 44px;position:relative;overflow:hidden;display:flex;flex-direction:column;transition:background .3s; }
+.price-card:hover { background:#0f0f0f; }
+.price-card.featured { background:var(--gold); }
+.price-card.featured * { color:var(--black) !important; }
+.price-card.featured .price-cta { background:var(--black);color:var(--gold) !important; }
+.price-card.featured .price-cta:hover { background:#111;color:var(--gold) !important; }
+.price-card.featured::before { display:none; }
+
+.price-card::before { content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--gold);transform:scaleX(0);transition:transform .4s ease;transform-origin:left; }
+.price-card:hover::before { transform:scaleX(1); }
+
+.price-badge { font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--text-dim);margin-bottom:32px; }
+.price-badge.featured-badge { background:var(--black);color:var(--gold) !important;padding:4px 14px;display:inline-block; }
+
+.price-name { font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:2px;margin-bottom:8px; }
+.price-amount { font-family:'Bebas Neue',sans-serif;font-size:72px;line-height:1;color:var(--gold);margin-bottom:4px; }
+.price-card.featured .price-amount { color:var(--black) !important; }
+.price-videos { font-size:13px;color:var(--text-dim);letter-spacing:1px;margin-bottom:40px;padding-bottom:40px;border-bottom:1px solid var(--muted); }
+.price-card.featured .price-videos { border-bottom-color:rgba(0,0,0,0.15); }
+
+.price-features { flex:1;display:flex;flex-direction:column;gap:14px;margin-bottom:40px; }
+.price-feature { font-size:14px;color:#aaa;display:flex;align-items:flex-start;gap:12px;line-height:1.5; }
+.price-feature::before { content:'✦';color:var(--gold);font-size:10px;margin-top:3px;flex-shrink:0; }
+.price-card.featured .price-feature { color:rgba(0,0,0,0.7) !important; }
+.price-card.featured .price-feature::before { color:rgba(0,0,0,0.4) !important; }
+
+.price-cta { background:var(--gold);color:var(--black);padding:18px;font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:500;border:none;cursor:none;width:100%;transition:all .3s;font-family:'DM Sans',sans-serif; }
+.price-cta:hover { background:var(--gold-light); }
+
+/* ========================
+   MODAL
+======================== */
+.modal-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);z-index:500;display:none;align-items:center;justify-content:center;padding:20px; }
+.modal-overlay.open { display:flex; }
+
+.modal { background:#0f0f0f;border:1px solid var(--muted);width:100%;max-width:560px;position:relative;animation:modalIn .35s ease; }
+
+@keyframes modalIn { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+
+.modal-header { padding:36px 40px 0;display:flex;justify-content:space-between;align-items:flex-start; }
+.modal-plan { font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:8px; }
+.modal-title { font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:2px; }
+.modal-close { background:none;border:none;color:var(--text-dim);font-size:22px;cursor:pointer;padding:0;line-height:1;transition:color .2s; }
+.modal-close:hover { color:var(--white); }
+
+.modal-body { padding:32px 40px 40px;display:flex;flex-direction:column;gap:20px; }
+
+.form-group { display:flex;flex-direction:column;gap:8px; }
+.form-label { font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim); }
+
+.form-input, .form-textarea {
+  background:#1a1a1a;
+  border:1px solid var(--muted);
+  color:var(--white);
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  padding:14px 18px;
+  transition:border-color .2s;
+  resize:none;
+  outline:none;
+}
+.form-input:focus, .form-textarea:focus { border-color:var(--gold); }
+.form-textarea { min-height:100px;line-height:1.6; }
+
+.modal-note { font-size:12px;color:var(--text-dim);line-height:1.6;display:flex;align-items:flex-start;gap:10px; }
+.modal-note::before { content:'📩';flex-shrink:0; }
+
+.modal-submit {
+  background:var(--gold);
+  color:var(--black);
+  padding:18px;
+  font-size:12px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  font-weight:500;
+  border:none;
+  cursor:pointer;
+  width:100%;
+  font-family:'DM Sans',sans-serif;
+  transition:all .3s;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+}
+.modal-submit:hover { background:var(--gold-light); }
+
+/* ========================
+   CONTENT EXAMPLES
+======================== */
+.examples-section { background:var(--black); }
+
+.filters { display:flex;gap:2px;margin-top:40px; }
+.filter-btn { padding:12px 28px;font-size:11px;letter-spacing:2px;text-transform:uppercase;background:var(--dim);color:var(--text-dim);border:none;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif; }
+.filter-btn:hover { color:var(--white);background:var(--muted); }
+.filter-btn.active { background:var(--gold);color:var(--black);font-weight:500; }
+
+.scripts-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:2px; }
+.script-card { background:var(--dim);display:flex;flex-direction:column;position:relative;overflow:hidden;transition:background .3s; }
+.script-card:hover { background:#161616; }
+.script-card.hidden { display:none; }
+
+.card-top { padding:28px 28px 0;display:flex;justify-content:space-between;align-items:flex-start; }
+.niche-badge { font-size:10px;letter-spacing:2px;text-transform:uppercase;padding:5px 12px;font-weight:500; }
+.niche-badge.fitness { background:rgba(76,175,120,.12);color:var(--green);border:1px solid rgba(76,175,120,.25); }
+.niche-badge.business { background:rgba(201,168,76,.1);color:var(--gold);border:1px solid rgba(201,168,76,.25); }
+.platform-tag { font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim); }
+.views-est { padding:16px 28px 0;font-size:11px;color:var(--text-dim);letter-spacing:1px;display:flex;align-items:center;gap:6px; }
+.views-est strong { color:var(--gold);font-weight:500;font-size:13px; }
+
+.phone-wrap { padding:24px 28px;display:flex;justify-content:center; }
+.phone { width:180px;background:#0d0d0d;border-radius:28px;border:2px solid #222;overflow:hidden;position:relative;aspect-ratio:9/16;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 20px 60px rgba(0,0,0,.6); }
+.phone-notch { position:absolute;top:10px;left:50%;transform:translateX(-50%);width:50px;height:8px;background:#1a1a1a;border-radius:10px; }
+.phone-bg { position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;opacity:.06; }
+.phone-content { position:relative;z-index:2;padding:16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.95) 30%); }
+.phone-hook { font-size:9.5px;font-weight:500;line-height:1.4;color:#fff;margin-bottom:10px;font-style:italic; }
+.phone-actions { display:flex;justify-content:space-between;align-items:center; }
+.phone-like { display:flex;flex-direction:column;align-items:center;gap:2px;font-size:7px;color:#888; }
+.phone-like .heart { font-size:16px; }
+.phone-tag { font-size:7px;color:var(--gold);border:1px solid rgba(201,168,76,.4);padding:2px 6px; }
+
+.script-body { padding:0 28px 28px;flex:1; }
+.script-section { margin-bottom:20px; }
+.script-label { font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--text-dim);margin-bottom:8px;display:flex;align-items:center;gap:8px; }
+.script-label::before { content:'';width:20px;height:1px;background:var(--muted);display:block; }
+.hook-text { font-family:'DM Serif Display',serif;font-style:italic;font-size:16px;line-height:1.4;color:var(--white);border-left:2px solid var(--gold);padding-left:14px; }
+.hook-text.fitness-border { border-left-color:var(--green); }
+.body-text { font-size:13px;line-height:1.8;color:#999;max-height:80px;overflow:hidden;position:relative;transition:max-height .5s ease; }
+.body-text.expanded { max-height:600px; }
+.body-text::after { content:'';position:absolute;bottom:0;left:0;right:0;height:30px;background:linear-gradient(transparent,var(--dim));transition:opacity .3s; }
+.body-text.expanded::after { opacity:0; }
+.cta-text { font-size:13px;color:var(--gold);line-height:1.6;font-style:italic; }
+.cta-text.fitness-color { color:var(--green); }
+
+.expand-btn { display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);background:none;border:none;cursor:pointer;padding:10px 28px 20px;transition:color .2s;font-family:'DM Sans',sans-serif; }
+.expand-btn:hover { color:var(--white); }
+.expand-btn .arrow { transition:transform .3s;display:inline-block; }
+
+.card-bottom { border-top:1px solid var(--muted);padding:16px 28px;display:flex;justify-content:space-between;align-items:center; }
+.duration-tag { font-size:10px;letter-spacing:1px;color:var(--text-dim);text-transform:uppercase; }
+.duration-tag strong { color:var(--white); }
+.copy-btn { font-size:10px;letter-spacing:2px;text-transform:uppercase;background:none;border:1px solid var(--muted);color:var(--text-dim);padding:7px 14px;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif; }
+.copy-btn:hover { border-color:var(--gold);color:var(--gold); }
+.copy-btn.copied { border-color:var(--green);color:var(--green); }
+
+/* CTA */
+.cta-section { text-align:center;padding:140px 60px;position:relative;overflow:hidden; }
+.cta-section::before { content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(201,168,76,.06) 0%,transparent 70%); }
+.cta-section .section-label { justify-content:center; }
+.cta-section .section-label::before { display:none; }
+.cta-title { font-family:'Bebas Neue',sans-serif;font-size:clamp(56px,8vw,110px);line-height:1;letter-spacing:3px;margin:20px auto;max-width:900px; }
+.cta-title em { font-family:'DM Serif Display',serif;font-style:italic;color:var(--gold);font-size:.85em; }
+.cta-sub { font-size:17px;color:#888;margin:0 auto 60px;max-width:500px;line-height:1.7; }
+.cta-buttons { display:flex;justify-content:center;gap:20px;flex-wrap:wrap; }
+.btn-large { background:var(--gold);color:var(--black);padding:22px 60px;font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:500;border:none;cursor:none;text-decoration:none;transition:all .3s;display:inline-block; }
+.btn-large:hover { background:var(--gold-light);transform:translateY(-3px); }
+.btn-outline-large { border:1px solid rgba(201,168,76,.4);color:var(--white);padding:22px 60px;font-size:13px;letter-spacing:2px;text-transform:uppercase;font-weight:400;text-decoration:none;transition:all .3s;display:inline-block; }
+.btn-outline-large:hover { border-color:var(--gold);color:var(--gold); }
+
+/* FOOTER */
+footer { padding:40px 60px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--muted);flex-wrap:wrap;gap:20px; }
+.footer-copy { font-size:12px;color:var(--text-dim);letter-spacing:1px; }
+.footer-ig { display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text-dim);letter-spacing:1px;text-decoration:none;transition:color .2s; }
+.footer-ig:hover { color:var(--gold); }
+
+/* REVEAL */
+.reveal { opacity:0;transform:translateY(40px);transition:opacity .7s ease,transform .7s ease; }
+.reveal.visible { opacity:1;transform:translateY(0); }
+
+/* ANIMATIONS */
+@keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* MOBILE */
+@media(max-width:900px) {
+  nav { padding:24px 24px; }
+  .nav-links { display:none; }
+  section { padding:80px 24px; }
+  .hero { padding:0 24px; }
+  .hero-stats,.hero-line { display:none; }
+  .what-grid,.pricing-grid,.case-grid,.scripts-grid { grid-template-columns:1fr; }
+  .cases-header { flex-direction:column;gap:20px;align-items:flex-start; }
+  .hero-actions,.cta-buttons { flex-direction:column;align-items:flex-start; }
+  .process-item { grid-template-columns:60px 1fr; }
+  .process-days { display:none; }
+  footer { flex-direction:column;gap:16px;text-align:center; }
+  .modal-header,.modal-body { padding-left:24px;padding-right:24px; }
+  .filters { flex-wrap:wrap; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-plan" id="modalPlan">Starter Plan</div>
+        <div class="modal-title" id="modalTitle">Apply Now</div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Your Gmail Address</label>
+        <input class="form-input" type="email" id="inputEmail" placeholder="you@gmail.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Describe Your Brand / Business</label>
+        <textarea class="form-textarea" id="inputDesc" placeholder="What do you sell? Who is your audience? What's the goal of the content?"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">How Do You Want Your Videos?</label>
+        <textarea class="form-textarea" id="inputStyle" placeholder="Tone, style, energy level, any references or examples you like..."></textarea>
+      </div>
+      <div class="modal-note">Your application will be sent directly to our Instagram DM so we can review it and get back to you fast.</div>
+      <button class="modal-submit" onclick="submitApplication()">
+        Send Application via Instagram DM <span>→</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">NOCTURNE<span>.</span></a>
+  <div class="nav-links">
+    <a href="#cases" class="nav-link">Results</a>
+    <a href="#pricing" class="nav-link">Pricing</a>
+    <a href="#examples" class="nav-link">Examples</a>
+    <a href="https://www.instagram.com/n0cturne_media" target="_blank" class="nav-cta">Apply Now</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-line"></div>
+  <p class="hero-eyebrow">Nocturne Media — Premium Short Form Content</p>
+  <h1 class="hero-title">
+    We Make<br>
+    Your Brand<br>
+    <em>Impossible</em><br>
+    To Scroll Past
+  </h1>
+  <p class="hero-sub">We craft short form content that stops thumbs, builds audiences, and converts viewers into customers — consistently, at scale.</p>
+  <div class="hero-actions">
+    <a href="#pricing" class="btn-primary">See Pricing</a>
+    <a href="#examples" class="btn-ghost">View Examples</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item"><div class="stat-num">500M+</div><div class="stat-label">Views Generated</div></div>
+    <div class="stat-item"><div class="stat-num">47×</div><div class="stat-label">Avg. ROI</div></div>
+    <div class="stat-item"><div class="stat-num">3 Days</div><div class="stat-label">Delivery Time</div></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">TikTok <span>✦</span></div>
+    <div class="marquee-item">Instagram Reels <span>✦</span></div>
+    <div class="marquee-item">YouTube Shorts <span>✦</span></div>
+    <div class="marquee-item">LinkedIn <span>✦</span></div>
+    <div class="marquee-item">Viral Scripts <span>✦</span></div>
+    <div class="marquee-item">Hook Writing <span>✦</span></div>
+    <div class="marquee-item">Content Strategy <span>✦</span></div>
+    <div class="marquee-item">TikTok <span>✦</span></div>
+    <div class="marquee-item">Instagram Reels <span>✦</span></div>
+    <div class="marquee-item">YouTube Shorts <span>✦</span></div>
+    <div class="marquee-item">LinkedIn <span>✦</span></div>
+    <div class="marquee-item">Viral Scripts <span>✦</span></div>
+    <div class="marquee-item">Hook Writing <span>✦</span></div>
+    <div class="marquee-item">Content Strategy <span>✦</span></div>
+  </div>
+</div>
+
+<!-- WHAT YOU GET -->
+<section>
+  <p class="section-label reveal">What We Deliver</p>
+  <h2 class="section-title reveal">Content That Actually <em>Converts</em></h2>
+  <p class="reveal" style="color:#888;max-width:500px;line-height:1.7;font-size:16px">Not just views. Not just followers. Content engineered to move people from watching to buying.</p>
+  <div class="what-grid">
+    <div class="what-card reveal"><span class="what-num">01</span><div class="what-icon">⚡</div><h3 class="what-title">Scroll-Stopping Hooks</h3><p class="what-desc">The first 2 seconds decide everything. We craft hooks that grab attention so hard, people rewatch just to figure out what happened.</p></div>
+    <div class="what-card reveal"><span class="what-num">02</span><div class="what-icon">🎯</div><h3 class="what-title">Platform-Native Scripts</h3><p class="what-desc">TikTok talks differently than LinkedIn. We write in the exact language and pacing that each algorithm and audience rewards.</p></div>
+    <div class="what-card reveal"><span class="what-num">03</span><div class="what-icon">📈</div><h3 class="what-title">Conversion Architecture</h3><p class="what-desc">Every word has a job. We build content with a psychological flow that leads viewers directly to your offer — naturally, not pushily.</p></div>
+    <div class="what-card reveal"><span class="what-num">04</span><div class="what-icon">🔥</div><h3 class="what-title">Trend-Fused Strategy</h3><p class="what-desc">We track what's blowing up in real time and fuse trending formats with your brand — so you look relevant without chasing every sound.</p></div>
+  </div>
+</section>
+
+<!-- CASE STUDIES -->
+<section class="cases" id="cases">
+  <div class="cases-header reveal">
+    <div>
+      <p class="section-label">Proof of Work</p>
+      <h2 class="section-title">Real Brands,<br><em>Real Numbers</em></h2>
+    </div>
+    <p style="color:#666;max-width:280px;font-size:14px;line-height:1.7;text-align:right">Every number below is from an actual client. No inflated projections.</p>
+  </div>
+  <div class="case-grid">
+    <div class="case-card reveal"><span class="case-platform">TikTok</span><p class="case-client">E-Commerce Brand</p><h3 class="case-title">From 2K to 280K followers in 90 days</h3><div class="case-result"><div><div class="result-num">14M</div><div class="result-label">Total Views</div></div><div><div class="result-num">$84K</div><div class="result-label">Revenue</div></div></div></div>
+    <div class="case-card reveal"><span class="case-platform">Instagram Reels</span><p class="case-client">Personal Brand / Coach</p><h3 class="case-title">One reel brought in 47 booked calls</h3><div class="case-result"><div><div class="result-num">3.2M</div><div class="result-label">Reel Views</div></div><div><div class="result-num">47</div><div class="result-label">Sales Calls</div></div></div></div>
+    <div class="case-card reveal"><span class="case-platform">YouTube Shorts</span><p class="case-client">SaaS Startup</p><h3 class="case-title">Shorts funnel drove 2,100 trial signups</h3><div class="case-result"><div><div class="result-num">2.1K</div><div class="result-label">New Users</div></div><div><div class="result-num">$0</div><div class="result-label">Ad Spend</div></div></div></div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <p class="section-label reveal">The System</p>
+  <h2 class="section-title reveal">You Send The Brief.<br>We <em>Handle The Rest.</em></h2>
+  <div class="process-list">
+    <div class="process-item reveal"><div class="process-step">01</div><div><div class="process-name">Strategy Call</div><div class="process-desc">We learn your brand, audience, offer, and goals. Then we map the exact content angles that will resonate and convert.</div></div><div class="process-days">Day 1</div></div>
+    <div class="process-item reveal"><div class="process-step">02</div><div><div class="process-name">Script & Hook Writing</div><div class="process-desc">Our writers craft scripts optimized for your platform — tested hook formulas, tight narrative arcs, and a CTA that feels natural.</div></div><div class="process-days">Day 2</div></div>
+    <div class="process-item reveal"><div class="process-step">03</div><div><div class="process-name">Review & Refine</div><div class="process-desc">You review. We refine. Two rounds of revisions included — until you love every word of it.</div></div><div class="process-days">Day 3</div></div>
+    <div class="process-item reveal"><div class="process-step">04</div><div><div class="process-name">Delivery & Posting Guide</div><div class="process-desc">You receive ready-to-post content plus a platform-specific guide on timing, hashtags, and first-hour engagement tactics.</div></div><div class="process-days">Day 3</div></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <p class="section-label reveal">Investment</p>
+  <h2 class="section-title reveal">Choose Your <em>Plan</em></h2>
+  <p class="reveal" style="color:#888;max-width:480px;line-height:1.7;font-size:16px">Every plan includes platform-native scripts, hook writing, revision rounds, and a posting strategy guide.</p>
+  <div class="pricing-grid">
+
+    <!-- STARTER -->
+    <div class="price-card reveal">
+      <div class="price-badge">Entry Level</div>
+      <div class="price-name">Starter</div>
+      <div class="price-amount">$697</div>
+      <div class="price-videos">12 Short Form Videos / Month</div>
+      <div class="price-features">
+        <div class="price-feature">12 fully written scripts</div>
+        <div class="price-feature">Platform-native formatting</div>
+        <div class="price-feature">Scroll-stopping hooks on every piece</div>
+        <div class="price-feature">2 revision rounds per script</div>
+        <div class="price-feature">Monthly posting strategy guide</div>
+      </div>
+      <button class="price-cta" onclick="openModal('Starter — $697','12 Videos / Month')">Apply for Starter →</button>
+    </div>
+
+    <!-- GROWTH (featured) -->
+    <div class="price-card featured reveal">
+      <div class="price-badge featured-badge">Most Popular</div>
+      <div class="price-name">Growth</div>
+      <div class="price-amount">$1,497</div>
+      <div class="price-videos">24 Short Form Videos / Month</div>
+      <div class="price-features">
+        <div class="price-feature">24 fully written scripts</div>
+        <div class="price-feature">Multi-platform strategy</div>
+        <div class="price-feature">Advanced hook formulas</div>
+        <div class="price-feature">Unlimited revisions</div>
+        <div class="price-feature">Weekly content calendar</div>
+        <div class="price-feature">Priority 48h delivery</div>
+      </div>
+      <button class="price-cta" onclick="openModal('Growth — $1,497','24 Videos / Month')">Apply for Growth →</button>
+    </div>
+
+    <!-- PREMIUM -->
+    <div class="price-card reveal">
+      <div class="price-badge">Full Scale</div>
+      <div class="price-name">Premium</div>
+      <div class="price-amount">$2,249</div>
+      <div class="price-videos">40 Short Form Videos / Month</div>
+      <div class="price-features">
+        <div class="price-feature">40 fully written scripts</div>
+        <div class="price-feature">Full content ecosystem strategy</div>
+        <div class="price-feature">Dedicated content strategist</div>
+        <div class="price-feature">Trend integration weekly</div>
+        <div class="price-feature">Unlimited revisions</div>
+        <div class="price-feature">24h priority delivery</div>
+        <div class="price-feature">Monthly performance debrief</div>
+      </div>
+      <button class="price-cta" onclick="openModal('Premium — $2,249','40 Videos / Month')">Apply for Premium →</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- CONTENT EXAMPLES -->
+<section class="examples-section" id="examples">
+  <p class="section-label reveal">Sample Work</p>
+  <h2 class="section-title reveal">Scripts That <em>Actually Hit</em></h2>
+  <p class="reveal" style="color:#888;max-width:500px;line-height:1.7;font-size:16px">Real examples of the content we write. Hook, full body, and CTA — ready to record.</p>
+
+  <div class="filters reveal">
+    <button class="filter-btn active" onclick="filter('all',this)">All Scripts</button>
+    <button class="filter-btn" onclick="filter('fitness',this)">Fitness / Health</button>
+    <button class="filter-btn" onclick="filter('business',this)">Business / Money</button>
+  </div>
+
+  <div class="scripts-grid">
+
+    <!-- FITNESS 1 -->
+    <div class="script-card" data-niche="fitness">
+      <div class="card-top"><span class="niche-badge fitness">Fitness</span><span class="platform-tag">📱 TikTok / Reels</span></div>
+      <div class="views-est">Est. reach: <strong>500K–2M views</strong></div>
+      <div class="phone-wrap"><div class="phone"><div class="phone-notch"></div><div class="phone-bg">🏋️</div><div class="phone-content"><div class="phone-hook">"Stop doing cardio if you want to lose weight."</div><div class="phone-actions"><div class="phone-like"><span class="heart">🤍</span>84.2K</div><div class="phone-tag">FITNESS</div></div></div></div></div>
+      <div class="script-body">
+        <div class="script-section"><div class="script-label">Hook — 0 to 3s</div><div class="hook-text fitness-border">"Stop doing cardio if you want to lose weight. I know that sounds insane — but hear me out."</div></div>
+        <div class="script-section"><div class="script-label">Body</div><div class="body-text" id="body1">Most people think cardio is the secret to fat loss. They spend an hour on the treadmill every single day — and wonder why the scale won't move. Here's what the science actually shows. Your body adapts to cardio within weeks. It gets efficient, burns fewer calories, and starts protecting fat stores to keep up with the demand. What actually works? Strength training. Building muscle increases your resting metabolism — meaning you burn more calories doing literally nothing. A 45-minute lifting session can keep your metabolism elevated for up to 48 hours after you leave the gym. Cardio has its place. But if fat loss is your goal, weights should be your priority — not the treadmill.</div></div>
+        <div class="script-section"><div class="script-label">CTA — Last 3s</div><div class="cta-text fitness-color">"Follow if you want the truth about fitness — not what gyms want you to believe."</div></div>
+      </div>
+      <button class="expand-btn" onclick="toggleBody('body1',this)">Read Full Script <span class="arrow">↓</span></button>
+      <div class="card-bottom"><div class="duration-tag">Duration: <strong>30–45 sec</strong></div><button class="copy-btn" onclick="copyScript(this,'Stop doing cardio if you want to lose weight.\n\nMost people think cardio is the secret to fat loss. They spend an hour on the treadmill every single day — and wonder why the scale won\'t move.\n\nHere\'s what the science actually shows. Your body adapts to cardio within weeks. It gets efficient, burns fewer calories, and starts protecting fat stores.\n\nWhat actually works? Strength training. Building muscle increases your resting metabolism. A 45-minute lifting session keeps your metabolism elevated for up to 48 hours after the gym.\n\nCardio has its place. But if fat loss is your goal, weights should be your priority.\n\nFollow if you want the truth about fitness — not what gyms want you to believe.')">Copy Script</button></div>
+    </div>
+
+    <!-- FITNESS 2 -->
+    <div class="script-card" data-niche="fitness">
+      <div class="card-top"><span class="niche-badge fitness">Fitness</span><span class="platform-tag">📱 TikTok / Reels</span></div>
+      <div class="views-est">Est. reach: <strong>1M–5M views</strong></div>
+      <div class="phone-wrap"><div class="phone"><div class="phone-notch"></div><div class="phone-bg">💪</div><div class="phone-content"><div class="phone-hook">"I gained 20 pounds in 3 months and I've never looked better."</div><div class="phone-actions"><div class="phone-like"><span class="heart">🤍</span>212K</div><div class="phone-tag">FITNESS</div></div></div></div></div>
+      <div class="script-body">
+        <div class="script-section"><div class="script-label">Hook — 0 to 3s</div><div class="hook-text fitness-border">"I gained 20 pounds in 3 months — and I've never looked better in my life."</div></div>
+        <div class="script-section"><div class="script-label">Body</div><div class="body-text" id="body2">Everyone told me I needed to eat less and move more. So I did that for two years — and nothing changed. Then I flipped the script completely. I started eating MORE. 3,000 calories a day, mostly protein. I started lifting heavy, 4 days a week. The first month, the scale went up. I panicked. But then something strange happened — my clothes started fitting differently. My arms filled out. My posture changed. My waist got smaller even as the number went up. By month 3, I had gained 20 pounds — but lost 3 inches off my waist. What I gained was muscle. What I lost was fat. The scale has been lying to you your entire life.</div></div>
+        <div class="script-section"><div class="script-label">CTA — Last 3s</div><div class="cta-text fitness-color">"Drop a 💪 if you're done letting a number on a scale tell you how to feel about yourself."</div></div>
+      </div>
+      <button class="expand-btn" onclick="toggleBody('body2',this)">Read Full Script <span class="arrow">↓</span></button>
+      <div class="card-bottom"><div class="duration-tag">Duration: <strong>35–50 sec</strong></div><button class="copy-btn" onclick="copyScript(this,'I gained 20 pounds in 3 months — and I\'ve never looked better in my life.\n\nEveryone told me eat less and move more. I did that for two years and nothing changed.\n\nThen I flipped the script. I started eating MORE — 3,000 calories, mostly protein. Lifting heavy 4 days a week.\n\nFirst month the scale went up. I panicked. But my clothes started fitting differently. My arms filled out. My waist got smaller.\n\nBy month 3 — gained 20 pounds but lost 3 inches off my waist. What I gained was muscle. What I lost was fat.\n\nThe scale has been lying to you your entire life.\n\nDrop a 💪 if you\'re done letting a number tell you how to feel.')">Copy Script</button></div>
+    </div>
+
+    <!-- FITNESS 3 -->
+    <div class="script-card" data-niche="fitness">
+      <div class="card-top"><span class="niche-badge fitness">Fitness</span><span class="platform-tag">📱 YouTube Shorts</span></div>
+      <div class="views-est">Est. reach: <strong>300K–1M views</strong></div>
+      <div class="phone-wrap"><div class="phone"><div class="phone-notch"></div><div class="phone-bg">🫀</div><div class="phone-content"><div class="phone-hook">"The reason you don't have abs has nothing to do with your workouts."</div><div class="phone-actions"><div class="phone-like"><span class="heart">🤍</span>47K</div><div class="phone-tag">FITNESS</div></div></div></div></div>
+      <div class="script-body">
+        <div class="script-section"><div class="script-label">Hook — 0 to 3s</div><div class="hook-text fitness-border">"The reason you're not seeing abs has absolutely nothing to do with your workouts."</div></div>
+        <div class="script-section"><div class="script-label">Body</div><div class="body-text" id="body3">You can do 500 crunches a day and never see a single ab. Abs are made in the kitchen, not the gym — you've heard this before. But here's the part nobody talks about: stress is keeping you fat. When cortisol is chronically elevated, your body holds onto belly fat as a biological survival mechanism. It thinks you're in danger and refuses to let go of its energy stores. Here's what spikes cortisol: poor sleep, skipping meals, overtraining, scrolling your phone until midnight. Before you add another ab workout, ask yourself — am I sleeping 7 to 8 hours? Am I eating enough? Am I actually recovering? Fix those first. Your abs are already there. Stress is just hiding them.</div></div>
+        <div class="script-section"><div class="script-label">CTA — Last 3s</div><div class="cta-text fitness-color">"Save this and send it to someone who's been killing themselves in the gym with zero results."</div></div>
+      </div>
+      <button class="expand-btn" onclick="toggleBody('body3',this)">Read Full Script <span class="arrow">↓</span></button>
+      <div class="card-bottom"><div class="duration-tag">Duration: <strong>40–55 sec</strong></div><button class="copy-btn" onclick="copyScript(this,'The reason you\'re not seeing abs has nothing to do with your workouts.\n\nYou can do 500 crunches a day and never see a single ab.\n\nHere\'s the part nobody talks about: stress is keeping you fat. When cortisol is chronically elevated, your body holds onto belly fat as a survival mechanism.\n\nWhat spikes cortisol: poor sleep, skipping meals, overtraining, scrolling until midnight.\n\nBefore you add another workout — are you sleeping 7-8 hours? Eating enough? Actually recovering?\n\nFix those first. Your abs are already there. Stress is just hiding them.\n\nSave this and send it to someone grinding in the gym with zero results.')">Copy Script</button></div>
+    </div>
+
+    <!-- BUSINESS 1 -->
+    <div class="script-card" data-niche="business">
+      <div class="card-top"><span class="niche-badge business">Business</span><span class="platform-tag">📱 TikTok / LinkedIn</span></div>
+      <div class="views-est">Est. reach: <strong>1M–8M views</strong></div>
+      <div class="phone-wrap"><div class="phone"><div class="phone-notch"></div><div class="phone-bg">💼</div><div class="phone-content"><div class="phone-hook">"Your 9-5 is the riskiest thing you can do with your life."</div><div class="phone-actions"><div class="phone-like"><span class="heart">🤍</span>389K</div><div class="phone-tag">BUSINESS</div></div></div></div></div>
+      <div class="script-body">
+        <div class="script-section"><div class="script-label">Hook — 0 to 3s</div><div class="hook-text">"Your 9-5 isn't safe. It's actually the riskiest thing you can do with your life."</div></div>
+        <div class="script-section"><div class="script-label">Body</div><div class="body-text" id="body4">Everyone told me: get a stable job. Good salary, benefits, pension. So I did. And then my company laid off 200 people in one email on a Tuesday morning. I was one of them. And I realized something that changed everything — I had put 100% of my income in the hands of one single person. My boss. One decision. One email. And my entire financial life was gone overnight. When you run your own business, you have 50, 100, 200 clients. One leaves — you still have 99. That's what real security looks like. Diversified income is safety. One employer is a single point of failure. The "safe" choice is the most dangerous bet you can make.</div></div>
+        <div class="script-section"><div class="script-label">CTA — Last 3s</div><div class="cta-text">"If this hit different, follow. I post about building income that no one can ever take from you."</div></div>
+      </div>
+      <button class="expand-btn" onclick="toggleBody('body4',this)">Read Full Script <span class="arrow">↓</span></button>
+      <div class="card-bottom"><div class="duration-tag">Duration: <strong>40–55 sec</strong></div><button class="copy-btn" onclick="copyScript(this,'Your 9-5 isn\'t safe. It\'s the riskiest thing you can do.\n\nEveryone told me: stable job, good salary. So I did it. Then my company laid off 200 people in one email on a Tuesday. I was one of them.\n\nI had put 100% of my income in one person\'s hands. My boss. One decision ended my financial stability overnight.\n\nWhen you have your own business, you have 100 clients. One leaves — you still have 99.\n\nDiversified income is safety. One employer is a single point of failure.\n\nIf this hit different, follow. I post about building income no one can take from you.')">Copy Script</button></div>
+    </div>
+
+    <!-- BUSINESS 2 -->
+    <div class="script-card" data-niche="business">
+      <div class="card-top"><span class="niche-badge business">Business</span><span class="platform-tag">📱 TikTok / Reels</span></div>
+      <div class="views-est">Est. reach: <strong>500K–3M views</strong></div>
+      <div class="phone-wrap"><div class="phone"><div class="phone-notch"></div><div class="phone-bg">✍️</div><div class="phone-content"><div class="phone-hook">"This one skill is worth $10K a month and most people ignore it."</div><div class="phone-actions"><div class="phone-like"><span class="heart">🤍</span>156K</div><div class="phone-tag">BUSINESS</div></div></div></div></div>
+      <div class="script-body">
+        <div class="script-section"><div class="script-label">Hook — 0 to 3s</div><div class="hook-text">"There is one skill worth $10,000 a month — and most people completely ignore it."</div></div>
+        <div class="script-section"><div class="script-label">Body</div><div class="body-text" id="body5">Copywriting. The ability to write words that make people take action. Every single business on earth needs it — their emails, their ads, their website, their social media. And most business owners are absolutely terrible at it. That's exactly why they pay copywriters $2,000, $5,000, even $10,000 a month on retainer. You can learn the fundamentals in 30 days. Start with direct response copywriting. Study the legends: Eugene Schwartz, Gary Halbert, David Ogilvy. Write copy for free for 3 small businesses to build your portfolio. Then charge $1,500 a month minimum per client. Four clients. $6,000 a month. Fully remote. Laptop only. No boss. No office. No degree required. The highest-paid skill nobody talks about.</div></div>
+        <div class="script-section"><div class="script-label">CTA — Last 3s</div><div class="cta-text">"Comment COPY and I'll send you the exact 30-day learning roadmap for free."</div></div>
+      </div>
+      <button class="expand-btn" onclick="toggleBody('body5',this)">Read Full Script <span class="arrow">↓</span></button>
+      <div class="card-bottom"><div class="duration-tag">Duration: <strong>35–50 sec</strong></div><button class="copy-btn" onclick="copyScript(this,'There is one skill worth $10,000 a month — and most people ignore it.\n\nCopywriting. Writing words that make people take action. Every business needs it and most owners are terrible at it.\n\nThat\'s why they pay copywriters $2K-$10K a month on retainer.\n\nLearn the fundamentals in 30 days. Study Eugene Schwartz, Gary Halbert, David Ogilvy. Write for 3 businesses for free to build a portfolio. Then charge $1,500/month minimum.\n\nFour clients = $6,000/month. Remote. Laptop only. No boss. No degree.\n\nComment COPY and I\'ll send you the exact 30-day roadmap for free.')">Copy Script</button></div>
+    </div>
+
+    <!-- BUSINESS 3 -->
+    <div class="script-card" data-niche="business">
+      <div class="card-top"><span class="niche-badge business">Business</span><span class="platform-tag">📱 TikTok / YouTube Shorts</span></div>
+      <div class="views-est">Est. reach: <strong>2M–10M views</strong></div>
+      <div class="phone-wrap"><div class="phone"><div class="phone-notch"></div><div class="phone-bg">💸</div><div class="phone-content"><div class="phone-hook">"I made $0 for 8 months. Then made $23,000 in one week."</div><div class="phone-actions"><div class="phone-like"><span class="heart">🤍</span>521K</div><div class="phone-tag">BUSINESS</div></div></div></div></div>
+      <div class="script-body">
+        <div class="script-section"><div class="script-label">Hook — 0 to 3s</div><div class="hook-text">"I made zero dollars for 8 months straight. Then I made $23,000 in a single week."</div></div>
+        <div class="script-section"><div class="script-label">Body</div><div class="body-text" id="body6">I quit my job to build an online business. For 8 months I posted, created, built — and made almost nothing. I almost quit 11 times. The 12th time I almost quit, I did something different instead. I sent one email to my list. 400 people. A simple offer. A $497 course on something I actually knew well. 47 people bought it. $23,359 in 7 days. The skill that saved me wasn't marketing, or branding, or funnels, or any of that stuff. It was simply staying in the game long enough for it to click. Most people quit at month 4. The breakthrough is always at month 9. The only difference between people who make it and people who don't — is who refused to stop.</div></div>
+        <div class="script-section"><div class="script-label">CTA — Last 3s</div><div class="cta-text">"Follow. I document everything — the losses, the wins, and every lesson in between."</div></div>
+      </div>
+      <button class="expand-btn" onclick="toggleBody('body6',this)">Read Full Script <span class="arrow">↓</span></button>
+      <div class="card-bottom"><div class="duration-tag">Duration: <strong>45–60 sec</strong></div><button class="copy-btn" onclick="copyScript(this,'I made zero dollars for 8 months straight. Then $23,000 in one week.\n\nI quit my job to build an online business. 8 months of posting, creating, building — almost nothing.\n\nI almost quit 11 times. The 12th time I almost quit, I sent one email to 400 people instead. A $497 offer. 47 people bought it. $23,359 in 7 days.\n\nThe skill that saved me wasn\'t marketing or funnels. It was staying in the game long enough for it to click.\n\nMost people quit at month 4. The breakthrough is at month 9.\n\nFollow. I document everything — the losses and the wins.')">Copy Script</button></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <p class="section-label reveal">Limited — 5 Spots / Month</p>
+  <h2 class="cta-title reveal">Ready To Go <em>Viral</em> On Purpose?</h2>
+  <p class="cta-sub reveal">We only work with 5 new clients per month to guarantee quality. If you're on this page, spots are still open — but not for long.</p>
+  <div class="cta-buttons reveal">
+    <a href="#pricing" class="btn-large">See Pricing & Apply</a>
+    <a href="https://www.instagram.com/n0cturne_media" target="_blank" class="btn-outline-large">DM Us on Instagram</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="logo" style="font-size:20px">NOCTURNE<span>.</span></a>
+  <p class="footer-copy">© 2025 Nocturne Media. All rights reserved.</p>
+  <a href="https://www.instagram.com/n0cturne_media" target="_blank" class="footer-ig">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+    @n0cturne_media
+  </a>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  setTimeout(() => { ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px'; }, 80);
+});
+document.querySelectorAll('a,button,.what-card,.case-card,.process-item,.price-card,.script-card').forEach(el => {
+  el.addEventListener('mouseenter', () => { ring.style.width='60px'; ring.style.height='60px'; });
+  el.addEventListener('mouseleave', () => { ring.style.width='40px'; ring.style.height='40px'; });
+});
+
+// REVEAL
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      setTimeout(() => entry.target.classList.add('visible'), i * 80);
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.08 });
+reveals.forEach(el => observer.observe(el));
+
+// MODAL
+let currentPlan = '';
+function openModal(plan, sub) {
+  currentPlan = plan;
+  document.getElementById('modalPlan').textContent = plan;
+  document.getElementById('modalTitle').textContent = sub;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+});
+
+function submitApplication() {
+  const email = document.getElementById('inputEmail').value.trim();
+  const desc  = document.getElementById('inputDesc').value.trim();
+  const style = document.getElementById('inputStyle').value.trim();
+
+  if (!email || !desc || !style) {
+    alert('Please fill in all fields before applying.');
+    return;
+  }
+
+  const message =
+`👋 Hi Nocturne Media! I want to apply for the ${currentPlan} package.
+
+📧 Gmail: ${email}
+
+🏢 About my brand:
+${desc}
+
+🎬 How I want my videos:
+${style}`;
+
+  // Copy message to clipboard
+  navigator.clipboard.writeText(message).catch(() => {});
+
+  // Show confirmation then open Instagram DM
+  const btn = document.querySelector('.modal-submit');
+  btn.textContent = '✓ Message copied — opening Instagram DM...';
+  btn.style.background = '#1a1a1a';
+  btn.style.color = '#c9a84c';
+
+  setTimeout(() => {
+    window.open('https://ig.me/m/n0cturne_media', '_blank');
+    setTimeout(() => {
+      closeModal();
+      btn.textContent = 'Send Application via Instagram DM →';
+      btn.style.background = '';
+      btn.style.color = '';
+      document.getElementById('inputEmail').value = '';
+      document.getElementById('inputDesc').value = '';
+      document.getElementById('inputStyle').value = '';
+    }, 1500);
+  }, 800);
+}
+
+// SCRIPTS EXPAND
+function toggleBody(id, btn) {
+  const el = document.getElementById(id);
+  el.classList.toggle('expanded');
+  btn.innerHTML = el.classList.contains('expanded')
+    ? 'Collapse <span class="arrow" style="transform:rotate(180deg);display:inline-block">↓</span>'
+    : 'Read Full Script <span class="arrow">↓</span>';
+}
+
+// FILTER
+function filter(niche, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.script-card').forEach(card => {
+    card.classList.toggle('hidden', niche !== 'all' && card.dataset.niche !== niche);
+  });
+}
+
+// COPY SCRIPT
+function copyScript(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied ✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy Script'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+</script>
+</body>
+</html>
